@@ -434,6 +434,12 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
   // later (the requeued job runs every campaign again) or another job already
   // holds its slot. Public replies still go out for the remaining campaigns.
   let dmDeferred = false;
+  // Fork change: one campaign per comment. When a comment matches several
+  // campaigns (e.g. "film video link"), only the oldest matching campaign
+  // (createdAt asc, the order above) runs: one public reply and one DM. The
+  // others are ignored entirely, public reply included. Stable across retries
+  // because the order and the match are deterministic.
+  let firstMatchHandled = false;
 
   for (const automation of automations) {
     // "Any word" campaigns fire on every comment; otherwise require a keyword hit.
@@ -448,6 +454,8 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
     if (!matchResult.matched) {
       continue;
     }
+    if (firstMatchHandled) break;
+    firstMatchHandled = true;
 
     const existingLog = await prisma.dmLog.findUnique({
       where: {

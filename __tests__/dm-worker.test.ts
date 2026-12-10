@@ -1344,6 +1344,24 @@ describe("DM Worker — paced comment DMs", () => {
     slotAt: 1_800_000_040_000,
   };
 
+  it("runs only the oldest matching campaign when several match one comment", async () => {
+    mockPrisma.automation.findMany.mockResolvedValue([
+      mockAutomation,
+      { ...mockAutomation, id: "auto_790" },
+    ]);
+
+    const processor = getProcessor();
+    await processor(createMockJob());
+
+    const touchedCampaigns = new Set(
+      mockPrisma.dmLog.upsert.mock.calls.map(
+        (call: [{ where: { automationId_commentId: { automationId: string } } }]) =>
+          call[0].where.automationId_commentId.automationId
+      )
+    );
+    expect(touchedCampaigns).toEqual(new Set([mockAutomation.id]));
+  });
+
   it("holds a comment once even when two campaigns match it", async () => {
     mockPrisma.automation.findMany.mockResolvedValue([
       mockAutomation,
