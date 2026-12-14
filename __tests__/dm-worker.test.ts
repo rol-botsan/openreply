@@ -1355,7 +1355,7 @@ describe("DM Worker — paced comment DMs", () => {
 
     const touchedCampaigns = new Set(
       mockPrisma.dmLog.upsert.mock.calls.map(
-        (call: [{ where: { automationId_commentId: { automationId: string } } }]) =>
+        (call: any[]) =>
           call[0].where.automationId_commentId.automationId
       )
     );

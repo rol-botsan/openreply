@@ -156,6 +156,21 @@ export function foldDiacritics(text: string): string {
 }
 
 /**
+ * Fork option: when KEYWORD_FIRST_WORD_ONLY=true, a keyword only triggers when
+ * it opens the comment ("film", "Film !", "@generathon film please"), never
+ * when it sits later in a sentence ("super film"). Leading @mentions are
+ * skipped, since replying to someone on Instagram prefixes their handle.
+ * Applies to whole word matching only.
+ */
+export function isFirstWordOnly(): boolean {
+  return process.env.KEYWORD_FIRST_WORD_ONLY === "true";
+}
+
+function stripLeadingMentions(text: string): string {
+  return text.replace(/^(?:\s*@[\p{L}\p{N}._]+)+/u, "");
+}
+
+/**
  * Check if a comment text matches any of the given keywords.
  *
  * Both sides are stripped of special characters and folded for Latin
@@ -171,14 +186,20 @@ export function foldDiacritics(text: string): string {
 export function matchKeywords(
   commentText: string,
   keywords: string[],
-  wholeWordMatch: boolean = true
+  wholeWordMatch: boolean = true,
+  firstWordOnly: boolean = isFirstWordOnly()
 ): KeywordMatchResult {
   if (!commentText || keywords.length === 0) {
     return { matched: false, matchedKeyword: null };
   }
 
+  const anchorStart = wholeWordMatch && firstWordOnly;
+  const sourceText = anchorStart
+    ? stripLeadingMentions(commentText)
+    : commentText;
+
   const cleanedText = foldDiacritics(
-    stripSpecialCharacters(normalizeArabicScript(commentText))
+    stripSpecialCharacters(normalizeArabicScript(sourceText))
   ).toLowerCase();
 
   if (!cleanedText) {
@@ -211,7 +232,7 @@ export function matchKeywords(
       // letter or number. Lookarounds replace ASCII `\b`, which never fires
       // between two non-Latin characters.
       const regex = new RegExp(
-        `(?<![\\p{L}\\p{N}])${escapedKeyword}(?![\\p{L}\\p{N}])`,
+        `${anchorStart ? "^" : "(?<![\\p{L}\\p{N}])"}${escapedKeyword}(?![\\p{L}\\p{N}])`,
         "iu"
       );
       if (regex.test(compareText)) {
