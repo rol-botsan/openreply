@@ -9,6 +9,8 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Fork: migrations need a session connection; the app may run on the
+    // transaction pooler (port 6543), so MIGRATION_DATABASE_URL wins when set.
+    url: process.env["MIGRATION_DATABASE_URL"] ?? process.env["DATABASE_URL"],
   },
 });
