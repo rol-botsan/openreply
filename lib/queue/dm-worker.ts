@@ -427,7 +427,8 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
         orderBy: TRACKED_LINK_ORDER,
       },
     },
-    orderBy: { createdAt: "asc" },
+    // Fork: campaigns bound to this post win over any-post campaigns, then oldest first.
+    orderBy: [{ matchAnyPost: "asc" }, { createdAt: "asc" }],
   });
 
   // Set once this job has left the comment's DM to another job: it was held for
