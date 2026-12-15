@@ -468,5 +468,8 @@
   "{name} Campaign Report": "{name} 活動報表",
   "{type} post": "{type} 貼文",
   "”": "」",
-  "← Campaigns": "← 返回活動列表"
+  "← Campaigns": "← 返回活動列表",
+  "Create a key that can EDIT your campaigns for {days} days? Anyone with this key can change texts, keywords and links, and pause or create campaigns. It can never delete a campaign or send a message.": "Create a key that can EDIT your campaigns for {days} days? Anyone with this key can change texts, keywords and links, and pause or create campaigns. It can never delete a campaign or send a message.",
+  "Workspace-scoped keys, read-only unless you allow editing. No key can delete a campaign or send messages. Only admins and owners can manage keys.": "Workspace-scoped keys, read-only unless you allow editing. No key can delete a campaign or send messages. Only admins and owners can manage keys.",
+  "Allow editing campaigns (texts, keywords, links, pause, create)": "Allow editing campaigns (texts, keywords, links, pause, create)"
 }

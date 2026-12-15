@@ -114,10 +114,27 @@ describe("key management", () => {
 describe("read-only MCP and REST", () => {
   it("advertises only scoped read-only tools", async () => {
     expect(listTools({ ...context, scopes: [] })).toEqual([]);
-    expect(listTools(context).map(tool => tool.name)).toEqual(["list_campaigns", "get_campaign", "get_campaign_stats"]);
+    expect(listTools(context).map(tool => tool.name)).toEqual(["list_campaigns", "get_campaign", "get_campaign_stats", "list_posts"]);
     expect(listTools(context).every(tool => tool.annotations.readOnlyHint)).toBe(true);
     await expect(callTool(context, "create_draft", {})).rejects.toMatchObject({ status: 404 });
     await expect(callTool({ ...context, scopes: [] }, "get_campaign", { id: "test" })).rejects.toMatchObject({ status: 403 });
+  });
+  it("adds write tools only with campaigns:write, and never a delete", async () => {
+    const writer = { ...context, scopes: ["campaigns:read", "campaigns:write"] };
+    const names = listTools(writer).map(tool => tool.name);
+    expect(names).toEqual(["list_campaigns", "get_campaign", "get_campaign_stats", "list_posts", "update_campaign", "create_campaign"]);
+    expect(names.some(name => /delete|remove|send/.test(name))).toBe(false);
+    expect(listTools(writer).every(tool => !tool.annotations.destructiveHint)).toBe(true);
+    await expect(callTool(context, "update_campaign", { id: "campaign", name: "x" })).rejects.toMatchObject({ status: 403 });
+  });
+  it("refuses button flows and bad labels on update", async () => {
+    const writer = { ...context, scopes: ["campaigns:read", "campaigns:write"] };
+    await expect(callTool(writer, "update_campaign", { id: "campaign", requireFollow: true })).rejects.toThrow(/Advanced Access/);
+    await expect(callTool(writer, "update_campaign", { id: "campaign", openingDmEnabled: true })).rejects.toThrow(/Advanced Access/);
+    await expect(callTool(writer, "update_campaign", { id: "campaign", linkButtonLabel: "x".repeat(21) })).rejects.toThrow(/linkButtonLabel/);
+    await expect(callTool(writer, "update_campaign", { id: "campaign" })).rejects.toThrow(/Nothing to change/);
+    state.campaigns.findFirst.mockResolvedValueOnce(null);
+    await expect(callTool(writer, "update_campaign", { id: "foreign", name: "x" })).rejects.toMatchObject({ status: 404 });
   });
   it("negotiates MCP, handles notifications and rejects unsupported methods", async () => {
     const response = await mcp(request({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } }));

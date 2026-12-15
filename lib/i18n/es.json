@@ -468,5 +468,8 @@
   "{name} Campaign Report": "Informe de la campaña {name}",
   "{type} post": "Publicación {type}",
   "”": "”",
-  "← Campaigns": "← Campañas"
+  "← Campaigns": "← Campañas",
+  "Create a key that can EDIT your campaigns for {days} days? Anyone with this key can change texts, keywords and links, and pause or create campaigns. It can never delete a campaign or send a message.": "¿Crear una clave que puede EDITAR tus campañas durante {days} días? Quien tenga esta clave podrá cambiar textos, palabras clave y enlaces, y pausar o crear campañas. Nunca podrá borrar una campaña ni enviar mensajes.",
+  "Workspace-scoped keys, read-only unless you allow editing. No key can delete a campaign or send messages. Only admins and owners can manage keys.": "Claves limitadas al espacio de trabajo, de solo lectura salvo que permitas la edición. Ninguna clave puede borrar una campaña ni enviar mensajes. Solo administradores y propietarios pueden gestionar claves.",
+  "Allow editing campaigns (texts, keywords, links, pause, create)": "Permitir editar campañas (textos, palabras clave, enlaces, pausar, crear)"
 }
